@@ -184,11 +184,12 @@
     ctx.restore();
   }
   function paintTrail(points) {
-    const tile=patch(points,9), pixels=tile.image.data;
+    if (points.length<2) return;
+    const tile=patch(points,5), pixels=tile.image.data;
     // Treat dashes as paint on the terrain: only colour visible surface
     // points within the width of the path in 3D, never hills in front of it.
-    for (let i=0;i<points.length;i++) {
-      const a=points[Math.max(0,i-1)], b=points[i], r=i?3.7:7.5;
+    for (let i=1;i<points.length;i++) {
+      const a=points[i-1], b=points[i], r=3.7;
       const dx=b.x-a.x, dy=b.y-a.y, dz=b.z-a.z;
       const length2=dx*dx+dy*dy+dz*dz;
       const x0=Math.floor((Math.min(a.x,b.x)-r)*scale);
@@ -203,7 +204,7 @@
         const d2=(qx-t*dx)**2+(qy-t*dy)**2+(qz-t*dz)**2;
         if (d2>r*r) continue;
         const dash=(a.distance+t*(b.distance-a.distance))%14;
-        const ink=i ? d2+Math.max(0,Math.abs(dash-7)-3)**2<5.3 : d2<32;
+        const ink=d2+Math.max(0,Math.abs(dash-7)-3)**2<5.3;
         const k=4*((y-tile.y)*tile.w+x-tile.x);
         if (ink || !pixels[k+3]) {
           pixels[k]=ink?244:255;

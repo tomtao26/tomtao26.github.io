@@ -2,6 +2,7 @@
 layout: default
 ---
 {% assign p = page.profile %}
+{% if site.github.build_revision %}{% assign revision = site.github.build_revision | prepend: '?v=' %}{% endif %}
 {% include symbols.html %}
 <header>
   <nav class="wrap">
@@ -26,7 +27,7 @@ layout: default
       <p class="scene-hint" hidden>Click to drop the ball</p>
       <div class="scene">
         <canvas tabindex="0" role="button" aria-label="Click the surface to start gradient descent or press Enter for a random starting point" hidden></canvas>
-        <img class="still" src="{{ '/assets/landscape.webp' | relative_url }}" alt="A gradient descent path on a curved surface">
+        <img class="still" src="{{ '/assets/landscape.webp' | relative_url }}{{ revision }}" alt="A gradient descent path on a curved surface">
       </div>
       <figcaption>
         <span class="caption">Gradient descent</span>
@@ -91,4 +92,4 @@ layout: default
   <div><a href="mailto:{{ p.email }}">{{ p.email }}</a><button id="copy" aria-label="Copy email address" hidden>{% include icon.html id="copy" %}</button><span role="status" id="copied"></span></div>
 </footer>
 <script defer src="{{ '/assets/js/home.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/js/landscape.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/landscape.js' | relative_url }}{{ revision }}"></script>
