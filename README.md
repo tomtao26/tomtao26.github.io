@@ -1,53 +1,47 @@
-# Homepage maintenance
+# Yixin Tao’s academic homepage
 
-The homepage has been redesigned so routine updates can be made in Markdown only.
+GitHub Pages builds this site with Jekyll. Fonts and the interactive surface are all served locally.
 
 ## Local preview
 
-This repository now includes a zero-dependency preview server that does not rely on Jekyll or Bundler.
+On a new machine with Ruby and Bundler, install the preview dependencies once.
 
-From the repository root, run:
-
-```bash
-ruby preview.rb
+```sh
+BUNDLE_GEMFILE=Gemfile.preview BUNDLE_PATH=.bundle/gems bundle install
 ```
 
-Then open `http://127.0.0.1:4000/` in your browser.
+Run `ruby preview.rb` and visit [the local homepage](http://127.0.0.1:4000). To rebuild without a server, run `ruby preview.rb --build`. The generated HTML goes in `_site`.
 
-Notes:
+## Editing
 
-- The preview reads `index.md`, `about.md`, `_config.yml`, and `assets/css/style.scss` directly.
-- Refresh the page after editing Markdown or YAML to see changes.
-- Static files such as PDFs under `doc/` are served directly, so links like the CV button still work.
+Change profile fields and paper records in `index.md`. The biography and career history are in `_layouts/home.html`.
 
-## What to edit
-
-Most updates should happen in `index.md`:
-
-- `profile`: name, title, affiliation, photo, and short biography.
-- `links`: buttons in the hero area.
-- `contact`: contact card on the right.
-- `research_interests`: chips below the portrait.
-- `highlights`: small cards near the top of the page.
-- `publications`: journal and conference papers.
-- `working_papers`: papers in progress.
-
-The visual structure is handled by `_layouts/home.html`, and the style is handled by `assets/css/style.scss`. You normally do not need to edit either file when adding papers or changing profile text.
-
-## Adding a publication
-
-Copy one block under `publications` and edit the fields:
+Add a paper under `publications` or `working_papers`. Each list groups entries by year, newest first, with undated entries last. Within each year the source order is preserved. Use the year of first public release for working papers.
 
 ```yaml
   - title: "Paper title"
+    topic: "Markets"
     url: "https://example.com/paper"
     author_prefix: "with"
     authors: "Coauthor One and Coauthor Two"
-    status: "Published"
     venue: "Conference or Journal"
     year: "2026"
-    conference_version: "Optional conference version"
-    note: "Optional note."
 ```
 
-Leave out optional fields when they do not apply.
+- Choose Markets, Auctions, Learning or Optimization.
+- Omit `author_prefix` if the authors include Yixin Tao. Omit `url` if there is no public version.
+- Optional display fields include `conference_version` and `note`. The `status` field is for record keeping.
+
+## Sources
+
+- [SUFE faculty biography](https://scai.sufe.edu.cn/tyx/main.htm)
+- [Institute for Theoretical Computer Science](https://itcs.sufe.edu.cn/10452/list.htm)
+- [DBLP bibliography](https://dblp.org/pid/133/3849.html)
+- [ORCID attribution](https://pubsonline.informs.org/doi/10.1287/moor.2024.0525)
+- [EC 2026 conference title](https://ec26.sigecom.org/program/accepted-papers/) and [revised preprint](https://arxiv.org/abs/2602.18038)
+- [STOC 2026 proceedings](https://acm-stoc.org/stoc2026/toc.html)
+- [WINE 2026 accepted papers](https://wine2026conf.github.io/#accepted-papers)
+- [IEEE/ACM Transactions on Networking article](https://doi.org/10.1109/TNET.2014.2322104)
+- [Zhengyang Liu’s working papers](https://lozycs.github.io/) and [Zhihao Gavin Tang’s research](https://zhihaotang.com/)
+
+Yixin Tao is a non-tenured associate professor. Journal entries use the issue year when available. Font licenses are in `assets/fonts`.

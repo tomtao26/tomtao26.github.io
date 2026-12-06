@@ -1,172 +1,94 @@
 ---
 layout: default
 ---
-{% assign profile = page.profile %}
-
-<header class="site-header" role="banner">
-  <nav class="site-nav" aria-label="Primary navigation">
+{% assign p = page.profile %}
+{% include symbols.html %}
+<header>
+  <nav class="wrap">
+    <a href="#about" class="brand" aria-label="{{ p.name }}"><img alt="" width="41" height="34" src="{{ '/assets/mark.svg' | relative_url }}"><span>{{ p.name }}</span></a>
     <a href="#about">About</a>
     <a href="#publications">Publications</a>
-    {% if page.working_papers %}<a href="#working-papers">Working Papers</a>{% endif %}
+    <a href="#working-papers">Working papers</a>
+    <a href="#background">Background</a>
   </nav>
 </header>
-
-<main id="content" class="home-page academic-layout" aria-label="Content">
-  <aside class="profile-sidebar" aria-label="Profile">
-    <section class="profile-card">
-      <div class="profile-card__identity">
-        {% if profile.kicker %}<p class="eyebrow">{{ profile.kicker }}</p>{% endif %}
-        <h1 id="hero-title">{{ profile.name | default: site.title }}</h1>
-
-        {% if profile.role or profile.affiliation %}
-          <div class="profile-role">
-            {% if profile.role %}<p class="profile-role__title">{{ profile.role }}</p>{% endif %}
-            {% if profile.affiliation %}
-              <p class="profile-role__affiliation">
-                {% if profile.affiliation_url %}
-                  <a href="{{ profile.affiliation_url }}"{% if profile.affiliation_url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ profile.affiliation }}</a>
-                {% else %}
-                  {{ profile.affiliation }}
-                {% endif %}
-              </p>
-            {% endif %}
-          </div>
-        {% endif %}
+<main id="content" class="wrap">
+  <section id="about" class="hero" aria-labelledby="name">
+    <div class="intro">
+      <h1 id="name"><span>{{ p.name }}</span><span lang="zh-CN" class="signature">{{ p.name_zh }}</span></h1>
+      <p>I am an {{ p.role }} at the <a href="{{ p.institute }}">Institute for Theoretical Computer Science</a>, Shanghai University of Finance and Economics.</p>
+      <p>I work on <strong>algorithmic game theory</strong> and <strong>optimization</strong>. I study how prices settle, how bidders compete, and how players learn to adapt their strategies.</p>
+      <div class="contacts">
+        <a class="email" href="mailto:{{ p.email }}">{% include icon.html id="mail" %}<span>Email me</span></a>
       </div>
-
-      {% if page.research_interests %}
-        <div class="profile-section">
-          <h2 class="profile-section__title">Research Areas</h2>
-          <ul class="research-list" aria-label="Research interests">
-            {% for interest in page.research_interests %}
-              <li>{{ interest }}</li>
-            {% endfor %}
-          </ul>
+    </div>
+    <figure class="landscape">
+      <p class="scene-hint" hidden>Click to drop the ball</p>
+      <div class="scene">
+        <canvas tabindex="0" role="button" aria-label="Click the surface to start gradient descent or press Enter for a random starting point" hidden></canvas>
+        <img class="still" src="{{ '/assets/landscape.webp' | relative_url }}" alt="A gradient descent path on a curved surface">
+      </div>
+      <figcaption>
+        <span class="caption">Gradient descent</span>
+        <div class="scene-controls" hidden>
+          <button id="replay" aria-label="Replay descent" title="Replay descent">{% include icon.html id="replay" %}</button>
+          <button id="shuffle">{% include icon.html id="dice" %}<span>New surface</span></button>
         </div>
-      {% endif %}
-
-      {% if page.contact %}
-        <div class="profile-section">
-          <h2 class="profile-section__title">Contact</h2>
-          <dl class="contact-list">
-            {% for item in page.contact %}
-              <div class="contact-item{% unless item.label %} contact-item--value-only{% endunless %}">
-                {% if item.label %}<dt>{{ item.label }}</dt>{% endif %}
-                <dd>{{ item.value }}</dd>
-              </div>
-            {% endfor %}
-          </dl>
-        </div>
-      {% endif %}
-    </section>
-  </aside>
-
-  <div class="content-column">
-    <section id="about" class="hero section-block section-block--first" aria-labelledby="about-title">
-      <div class="section-heading">
-        <h2 id="about-title">About</h2>
-      </div>
-
-      {% if profile.bio %}
-        <div class="hero__bio prose">
-          {{ profile.bio | markdownify }}
-        </div>
-      {% endif %}
-    </section>
-
-  {% if page.publications %}
-    <section id="publications" class="section-block" aria-labelledby="publications-title">
-      <div class="section-heading">
-        <h2 id="publications-title">Publications</h2>
-        {% if page.publication_note %}
-          <div class="section-note prose">{{ page.publication_note | markdownify }}</div>
-        {% endif %}
-      </div>
-
-      {% assign current_year = '' %}
-      <ol class="publication-list publication-list--grouped">
-        {% for paper in page.publications %}
-          {% if paper.year != current_year %}
-            {% assign current_year = paper.year %}
-            <li class="publication-year">{{ current_year }}</li>
-          {% endif %}
-          <li class="publication-item publication-item--grouped">
-            <div class="publication-body">
-              <h3>
-                {% if paper.url %}
-                  <a href="{{ paper.url }}"{% if paper.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ paper.title }}</a>
-                {% else %}
-                  {{ paper.title }}
-                {% endif %}
-              </h3>
-
-              {% if paper.authors %}
-                <p class="publication-authors">
-                  {% if paper.author_prefix %}{{ paper.author_prefix }} {% endif %}{{ paper.authors }}
-                </p>
-              {% endif %}
-
-              {% if paper.venue or paper.year %}
-                <p class="publication-venue"><strong>{% if paper.venue %}{{ paper.venue }}{% endif %}{% if paper.year %}{% if paper.venue %} {% endif %}({{ paper.year }}){% endif %}</strong></p>
-              {% endif %}
-
-              {% if paper.conference_version or paper.note %}
-                <div class="publication-detail">
-                  {% if paper.conference_version %}<span>Conference version: <strong>{{ paper.conference_version }}</strong></span>{% endif %}
-                  {% if paper.note %}<span>{{ paper.note | markdownify | strip_html }}</span>{% endif %}
-                </div>
-              {% endif %}
-            </div>
-          </li>
-        {% endfor %}
-      </ol>
-    </section>
-  {% endif %}
-
-  {% if page.working_papers %}
-    <section id="working-papers" class="section-block" aria-labelledby="working-papers-title">
-      <div class="section-heading">
-        <h2 id="working-papers-title">Working papers</h2>
-      </div>
-
-      <ol class="publication-list publication-list--working">
-        {% for paper in page.working_papers %}
-          <li class="publication-item">
-            <div class="publication-meta publication-meta--working">
-              <strong>Working paper</strong>
-            </div>
-            <div class="publication-body">
-              <h3>
-                {% if paper.url %}
-                  <a href="{{ paper.url }}"{% if paper.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ paper.title }}</a>
-                {% else %}
-                  {{ paper.title }}
-                {% endif %}
-              </h3>
-              {% if paper.authors %}
-                <p class="publication-authors">
-                  {% if paper.author_prefix %}{{ paper.author_prefix }} {% endif %}{{ paper.authors }}
-                </p>
-              {% endif %}
-            </div>
-          </li>
-        {% endfor %}
-      </ol>
-    </section>
-  {% endif %}
-
-  {% assign extra_content = content | strip %}
-  {% if extra_content != '' %}
-    <section class="section-block prose">
-      {{ content }}
-    </section>
-  {% endif %}
-  </div>
+      </figcaption>
+    </figure>
+  </section>
+  <section id="publications" class="section">
+    <div class="section-head">
+      <h2>Publications</h2>
+      <button class="search-toggle" hidden aria-expanded="false" aria-controls="filters">
+        {% include icon.html id="search" %}<span>Search papers</span>
+      </button>
+    </div>
+    <a class="mobile-jump" href="#working-papers">Jump to working papers</a>
+    <div id="filters" hidden>
+      <input id="query" type="search" placeholder="Title, author, venue or year" aria-label="Search papers">
+      <select id="topic" aria-label="Research area">
+        <option value="">All topics</option>
+        <option value="Markets">Markets</option>
+        <option value="Auctions">Auctions</option>
+        <option value="Learning">Learning</option>
+        <option value="Optimization">Optimization</option>
+      </select>
+      <span id="results" role="status"></span>
+    </div>
+    <p id="empty" hidden>No papers match. Try another keyword or topic.</p>
+    <div id="published">{% include paper.html papers=page.publications %}</div>
+  </section>
+  <section id="working-papers" class="section">
+    <h2>Working papers</h2>
+    {% include paper.html papers=page.working_papers %}
+  </section>
+  <section id="background" class="section">
+    <h2>Background</h2>
+    <div class="background">
+      <dl>
+        <dt>2024 – present</dt>
+        <dd><a href="{{ p.faculty }}">Shanghai University of Finance and Economics</a><span>Institute for Theoretical Computer Science</span></dd>
+        <dt>2020 – 2023</dt>
+        <dd><b>London School of Economics and Political Science</b>
+          <span>Postdoctoral researcher, hosted and mentored by Professor <a href="https://www.lse.ac.uk/people/laszlo-vegh">László Végh</a></span>
+        </dd>
+        <dt>2014 – 2020</dt>
+        <dd><b>New York University</b>
+          <span>Courant Institute of Mathematical Sciences</span>
+          <span>Ph.D. in Computer Science, advised by <a href="https://cs.nyu.edu/~cole/">Richard Cole</a></span>
+          <span>Dissertation · <a href="https://cs.nyu.edu/media/publications/thesis_ZPqBEAq.pdf">Market Efficiency and Dynamics</a></span>
+        </dd>
+        <dt>2010 – 2014</dt>
+        <dd><b>Shanghai Jiao Tong University</b><span>B.S. in Computer Science, ACM Honor Class</span></dd>
+      </dl>
+    </div>
+  </section>
+  {{ content }}
 </main>
-
-<footer class="site-footer">
-  <p>
-    {% if page.last_updated %}Last updated: {{ page.last_updated }}.{% endif %}
-    © {{ site.time | date: "%Y" }} {{ profile.name | default: site.title }}.
-  </p>
+<footer class="wrap">
+  <span>© {{ site.time | date: "%Y" }} {{ p.name }}</span>
+  <div><a href="mailto:{{ p.email }}">{{ p.email }}</a><button id="copy" aria-label="Copy email address" hidden>{% include icon.html id="copy" %}</button><span role="status" id="copied"></span></div>
 </footer>
+<script defer src="{{ '/assets/js/home.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/landscape.js' | relative_url }}"></script>

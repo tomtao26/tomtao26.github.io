@@ -1,0 +1,29 @@
+{% assign groups = include.papers | group_by: "year" | sort: "name" | reverse %}
+{% for group in groups %}
+<div class="year-group">
+  {% if group.name == "" %}
+    <h3 class="year undated">Undated</h3>
+  {% else %}
+    <h3 class="year">{{ group.name | escape }}</h3>
+  {% endif %}
+  <div>
+    {% for paper in group.items %}
+    <article class="paper" data-topic="{{ paper.topic | escape }}" data-year="{{ paper.year | escape }}">
+      <div>
+        <h4>{% if paper.url %}<a href="{{ paper.url | escape }}">{{ paper.title | escape }}</a>{% else %}{{ paper.title | escape }}{% endif %}</h4>
+        <p>
+          {% if paper.venue %}<span class="venue">{{ paper.venue | escape }}</span>{% endif %}
+          {% if paper.conference_version %}<span class="secondary"> / {{ paper.conference_version | escape }}</span>{% endif %}
+          {% if paper.note %}<span class="distinction">{{ paper.note | escape }}</span>{% endif %}
+          <span class="authors">
+            {% if paper.author_prefix %}{{ paper.author_prefix | escape }} {% endif %}{{ paper.authors | escape }}
+            {% if paper.authors contains '*' %}<small class="co-first">* Co-first authors</small>{% endif %}
+          </span>
+        </p>
+      </div>
+      {% if paper.url %}<span class="paper-icon" aria-hidden="true">{% include icon.html id="file" %}</span>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
