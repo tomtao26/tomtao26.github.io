@@ -164,19 +164,22 @@
   }
   // Render small transparent patches at device resolution. Pixel centers
   // line up exactly with the mesh buffer even on fractional-DPR displays.
-  const layer = document.createElement('canvas');
-  const brush = layer.getContext('2d');
+  // A browser may defer reading a drawImage source until the frame is
+  // composited. Never overwrite the trail source with the ball's pixels.
+  const trailBrush = document.createElement('canvas').getContext('2d');
+  const ballBrush = document.createElement('canvas').getContext('2d');
   function patch(points,margin) {
     const xs=points.map(p=>p.x), ys=points.map(p=>p.y);
     const x=Math.floor((Math.min(...xs)-margin)*scale);
     const y=Math.floor((Math.min(...ys)-margin)*scale);
     const w=Math.ceil((Math.max(...xs)+margin)*scale)-x;
     const h=Math.ceil((Math.max(...ys)+margin)*scale)-y;
-    return {x,y,w,h,image:brush.createImageData(w,h)};
+    return {x,y,w,h,image:ctx.createImageData(w,h)};
   }
-  function composite({x,y,w,h,image}) {
-    if (layer.width<w) layer.width=w;
-    if (layer.height<h) layer.height=h;
+  function composite(brush,{x,y,w,h,image}) {
+    const layer=brush.canvas;
+    if (layer.width<w) layer.width=Math.ceil(w/64)*64;
+    if (layer.height<h) layer.height=Math.ceil(h/64)*64;
     brush.putImageData(image,0,0);
     ctx.save();
     ctx.resetTransform();
@@ -214,7 +217,7 @@
         }
       }
     }
-    composite(tile);
+    composite(trailBrush,tile);
   }
   function paintBall(p) {
     const r=radius, {center,basis}=p;
@@ -254,7 +257,7 @@
         }
       }
     }
-    composite(tile);
+    composite(ballBrush,tile);
     return visible;
   }
   function draw(showStatus=true) {
